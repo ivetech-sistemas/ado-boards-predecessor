@@ -27,6 +27,7 @@
 
 - [Por que existe](#por-que-existe)
 - [O que aparece no card](#o-que-aparece-no-card)
+- [Filtro "Sem bloqueios"](#filtro-sem-bloqueios)
 - [Exemplos](#exemplos)
 - [Recursos](#recursos)
 - [Instalação](#instalação)
@@ -80,6 +81,26 @@ Cada predecessor em aberto vira uma linha no fim do card:
 **Clicar** numa linha abre o predecessor numa nova aba. O clique **não** abre o card nem inicia o
 arrastar.
 
+## Filtro "Sem bloqueios"
+
+No canto superior direito do board e do taskboard, junto dos ícones de filtro e configurações, o
+botão **Sem bloqueios** deixa na tela só o que dá para puxar. Ao lado dele aparece quantos itens
+ficaram ocultos.
+
+- **Bloqueado** é o card não concluído com pelo menos um predecessor em aberto. O predecessor que
+  você não tem permissão para ler conta como aberto.
+- No **taskboard**, um PBI ou Bug bloqueado esconde a **linha inteira**, com as tasks, esteja ela
+  aberta ou recolhida. Uma task bloqueada some sozinha.
+- O botão fica ligado ou desligado neste computador até você mudar.
+- O filtro vale junto com os filtros do próprio Azure DevOps. As contagens das colunas continuam
+  sendo as do Azure DevOps e incluem os cards ocultos.
+- Se a Microsoft mudar a barra de ícones, o botão passa a flutuar no canto inferior direito.
+
+| | Desligado | Ligado |
+| --- | --- | --- |
+| **Board** | <img src="docs/imagens/filtro-board-desligado.png" alt="Board com o filtro desligado" width="420"> | <img src="docs/imagens/filtro-board-ligado.png" alt="Board com o filtro ligado, 4 cards ocultos" width="420"> |
+| **Taskboard** | <img src="docs/imagens/filtro-taskboard-desligado.png" alt="Taskboard com o filtro desligado" width="420"> | <img src="docs/imagens/filtro-taskboard-ligado.png" alt="Taskboard com o filtro ligado, 5 itens ocultos" width="420"> |
+
 ## Exemplos
 
 ### Board (Kanban)
@@ -128,6 +149,7 @@ que já está Done, por isso não mostra nada.
 - **Leve**: lotes de até 200 itens por requisição, no máximo 2 requisições simultâneas e cache em memória.
 - **Falha em silêncio**: se algo der errado (rede, sessão, mudança na tela), o board continua igual
   ao original.
+- **Filtro "Sem bloqueios"** no board e no taskboard, para ver só o que dá para puxar.
 - **Configurável**: página de opções sincronizada entre os seus navegadores.
 
 ## Instalação
@@ -237,11 +259,13 @@ relido cerca de 2 s depois.
   como o Azure DevOps faz.
 - **Só lê.** A extensão nunca cria, altera ou apaga work items nem links.
 - **Sem código remoto.** Todo o JavaScript está dentro do pacote.
+- **Só esconde quando você pede.** O filtro "Sem bloqueios" oculta cards na sua tela e desfaz tudo
+  ao ser desligado.
 - **Dados só em memória.** Os dados dos work items ficam na memória da aba, por poucos minutos.
 
 | Permissão | Para quê |
 | --- | --- |
-| `storage` | Salvar as preferências da página de opções |
+| `storage` | Salvar as preferências da página de opções e se o filtro está ligado |
 | `https://dev.azure.com/*` | Desenhar as linhas e ler a API (organizações em `dev.azure.com`) |
 | `https://*.visualstudio.com/*` | Desenhar as linhas e ler a API (organizações em `*.visualstudio.com`) |
 
@@ -294,7 +318,8 @@ sequenceDiagram
 - **Cache:** por ID de work item, com validade configurável. Os estados de cada tipo ficam em cache
   enquanto a página estiver aberta.
 - **Não mexe no nativo:** o bloco é só **acrescentado** ao card; nenhum elemento do Azure DevOps é
-  alterado. O card decorado recebe `data-ivt-pred="<id>:<hash>"`, para não ser redesenhado à toa e
+  alterado. A exceção é o filtro "Sem bloqueios", que esconde cards e linhas com o atributo
+  `data-ivt-pred-oculto` enquanto está ligado. O card decorado recebe `data-ivt-pred="<id>:<hash>"`, para não ser redesenhado à toa e
   para ser redesenhado quando o React recriar o card.
 - **Isolamento de eventos:** `pointerdown`, `mousedown`, `click` e `dragstart` dentro do bloco param
   ali (`stopPropagation` e `preventDefault`), para o clique na linha não abrir o card nem começar o arrastar.
@@ -400,6 +425,7 @@ Ideias para as próximas versões:
 | `npm test` | Testes (Vitest + jsdom) |
 | `npm run typecheck` | TypeScript estrito, sem emitir |
 | `npm run zip` | Build + `predecessores-v{versão}.zip`, pronto para a loja |
+| `node scripts/publicar.mjs <zip>` | Envia o zip à loja e submete para revisão (usado pelo GitHub Actions) |
 | `npm run capturas` | Regera as imagens do README em `docs/imagens/` (usa o Edge ou o Chrome headless) |
 | `npm run icones` | Regera os ícones em `icons/` |
 
@@ -414,6 +440,8 @@ src/
   content/dados.ts          cache por ID e montagem das linhas de cada card
   dom/seletores.ts          os ÚNICOS seletores da tela do Azure DevOps
   dom/bloco.ts              monta o bloco de linhas e isola os eventos do card
+  dom/filtro.ts             botão "Sem bloqueios" e o que ele esconde
+  content/estado-do-filtro.ts  lembra se o filtro está ligado
   api/base.ts               base da coleção e tipo de página, a partir da URL
   api/http.ts               GET com a sessão do usuário; no máximo 2 simultâneas
   api/workitems.ts          lotes de links e de campos
@@ -457,6 +485,10 @@ Passo a passo em [docs/publicacao-chrome-web-store.md](docs/publicacao-chrome-we
 resumo: aumente a versão no `manifest.json` e no `package.json`, atualize o `CHANGELOG.md`, rode
 `npm test` e `npm run zip` e envie o zip no painel da Chrome Web Store.
 
+O [GitHub Actions](.github/workflows/extensao.yml) gera o pacote a cada push na `main` e pull request
+e, numa tag `v{versão}`, publica na loja (depois de
+[configurado](docs/publicacao-chrome-web-store.md#11-publicar-pelo-github-actions)).
+
 ## Contribuindo
 
 Contribuições são bem-vindas: bugs, ideias e pull requests.
@@ -473,7 +505,8 @@ Contribuições são bem-vindas: bugs, ideias e pull requests.
   4. Se a mudança for visível, rode `npm run capturas` para atualizar as imagens.
   5. Registre a mudança no [CHANGELOG.md](CHANGELOG.md).
 - **Princípios do projeto:** não enviar dados para fora do Azure DevOps, não pedir permissões além
-  das necessárias, não alterar elementos nativos da tela e falhar em silêncio.
+  das necessárias, não alterar elementos nativos da tela (salvo esconder, quando o usuário liga o
+  filtro) e falhar em silêncio.
 
 ### Documentação
 

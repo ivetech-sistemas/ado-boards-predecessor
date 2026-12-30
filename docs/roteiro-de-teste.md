@@ -23,3 +23,9 @@ Com a extensão carregada e o console do DevTools aberto (filtre por `[predecess
 12. **Sessão vencida:** com a sessão expirada, o bloco some e o board continua normal.
 13. **Domínios:** `{org}.visualstudio.com` (com e sem `DefaultCollection`) e `dev.azure.com/{org}`.
 14. **Extensão desligada:** o board fica igual ao nativo.
+15. **Filtro "Sem bloqueios" no board:** ligado, somem os cards com predecessor aberto e aparece a
+    contagem de ocultos; desligado, todos voltam. Recarregue a página: o botão mantém o estado.
+16. **Filtro no taskboard:** task bloqueada some; PBI ou Bug bloqueado some com a linha, também
+    depois de "Collapse all" e "Expand all".
+17. **Filtro e atualização:** com o filtro ligado, concluir o predecessor traz o card de volta quando
+    o cache vence e a tela é reavaliada.

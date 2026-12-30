@@ -21,6 +21,9 @@ use o relatório que ele copia para a área de transferência.
 | Observação da tela | Decidido | O `MutationObserver` fica no `body` (com debounce e ignorando as mutações do próprio bloco), porque o contêiner do board é recriado na navegação interna. A troca de URL é detectada por `popstate` e por uma checagem a cada 1 s, já que o `pushState` da página não é visível do mundo isolado do content script. |
 | "+K" | Decidido | N linhas de predecessor (padrão 3) e, se houver mais, uma linha extra "+K" com tooltip listando os restantes. |
 | Card que muda de coluna | Decidido | Board: a coluna vem do `data-column` da `.kanban-board-column`. Quando muda (arrastar, teclado ou outra pessoa), o estado do card é relido 2 s depois, para o Azure DevOps salvar antes. Taskboard (sem `data-column`): o mesmo vale ao detectar o arrastar. O card é redesenhado do cache na hora. |
+| Barra de ícones (botão do filtro) | **Confirmado** (2026-12-30) | Taskboard: `.sprints-tabbar-header-commandbar.bolt-header-commandbar-button-group`. Board: `.boards-tabs-header .bolt-header-commandbar-button-group`. Sem match, o botão flutua no canto. |
+| Linhas do taskboard | **Confirmado** (2026-12-30) | Uma `tr[data-row-index]` por pai, na `.taskboard-parent-cell`. Recolhida, a linha não tem card: `td.taskboard-collapsed-row[data-row]`, com o ID do pai. Com 25 linhas, todas renderizadas (espaçadores com altura 0), então esconder linhas não atrapalha a tabela. |
+| Filtro "Sem bloqueios" | Decidido | Esconde por atributo e CSS, sem remover nada do React. Pai bloqueado esconde a linha, para "recolher" não mudar o resultado. Com o filtro ligado, a busca cobre todos os cards, não só os visíveis. O estado fica em `chrome.storage.local`. |
 
 O HTML real de um card de cada tela está em `tests/fixtures/` (veja
 [`tests/fixtures/LEIA-ME.md`](../tests/fixtures/LEIA-ME.md)).

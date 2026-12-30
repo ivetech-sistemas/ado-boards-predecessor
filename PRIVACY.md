@@ -2,7 +2,7 @@
 
 *Versão em português: [PRIVACIDADE.md](PRIVACIDADE.md).*
 
-Last updated: November 21, 2026.
+Last updated: December 30, 2026.
 
 "Predecessores no card" ("the extension") is an open-source browser extension for Microsoft Edge and
 Google Chrome. Inside Azure Boards cards (Kanban board and sprint taskboard), it shows the
@@ -16,7 +16,7 @@ MIT License, and its source code is at
 - It has **no servers**, no analytics, no telemetry, no ads and no third-party services.
 - Work item data is read from **your own Azure DevOps organization**, with **your own session**, and
   stays **in memory in your browser tab**.
-- The only thing it stores is **your preferences** from the options page.
+- The only thing it stores is **your preferences**: the options page and whether the filter is on.
 
 ## Data the extension accesses
 
@@ -25,7 +25,7 @@ you already have permission to see:
 
 | Data | Why |
 | --- | --- |
-| IDs of the cards visible on the board or taskboard | To know which work items to look up |
+| IDs of the cards visible on the board or taskboard (with the "Sem bloqueios" filter on, of all cards and rows of the open board) | To know which work items to look up |
 | Predecessor links (`System.LinkTypes.Dependency-Reverse`) of those cards, and each card's state | To find the predecessors, and to hide them on cards that are already done |
 | Title, work item type, state and project of each predecessor | To show the line and build the link to the predecessor |
 | Assigned person of each predecessor (display name and avatar image) | To show the avatar or initials and the name in the tooltip |
@@ -58,6 +58,8 @@ session you are already signed in with, the same way the Azure DevOps web page d
   a new tab, hide on completed cards, cache duration) are stored with `chrome.storage.sync`. If you
   have browser sync turned on, your browser (Edge or Chrome) syncs them between your devices under
   its own privacy policy. No work item data is stored there.
+- Whether the "Sem bloqueios" (unblocked only) filter is on is stored with `chrome.storage.local`, on
+  this device only.
 
 You can delete all stored preferences at any time by removing the extension.
 
@@ -65,7 +67,7 @@ You can delete all stored preferences at any time by removing the extension.
 
 | Permission | Why it is needed |
 | --- | --- |
-| `storage` | To save your preferences from the options page |
+| `storage` | To save your preferences from the options page and whether the filter is on |
 | `https://dev.azure.com/*` | To add the predecessor lines to Azure Boards pages and to read predecessor data from the Azure DevOps REST API, for organizations hosted on `dev.azure.com` |
 | `https://*.visualstudio.com/*` | The same, for organizations hosted on `*.visualstudio.com` |
 

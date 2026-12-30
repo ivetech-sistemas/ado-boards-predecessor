@@ -164,6 +164,8 @@ A loja do Edge é grátis e evita a faixa "outras lojas".
 
 ## 10. Publicar uma atualização
 
+Com a automação da seção 11 configurada, faça os passos 1 e 2, leve para a `main` e crie a tag. À mão:
+
 1. Aumente a versão em **`manifest.json`** e em **`package.json`** (ex.: `0.1.0` → `0.1.1`).
 2. Anote as mudanças no `CHANGELOG.md`.
 3. Rode `npm test` e `npm run zip`.
@@ -174,6 +176,45 @@ A loja do Edge é grátis e evita a faixa "outras lojas".
 
 > Se uma versão nova pedir **permissão nova**, o navegador desliga a extensão até a pessoa aceitar.
 > Evite acrescentar permissões sem necessidade.
+
+## 11. Publicar pelo GitHub Actions
+
+O workflow [`extensao.yml`](../.github/workflows/extensao.yml) faz duas coisas:
+
+| Quando | O que acontece |
+| --- | --- |
+| Push na `main`, pull request ou **Run workflow** | Testa, empacota e guarda o artefato `predecessores-v{versão}` |
+| Tag `v{versão}` | O mesmo e, se configurado, envia à loja e submete para revisão |
+
+**Baixar o pacote:** aba **Actions** → a execução → **Artifacts**. O zip baixado já pode ser enviado à
+loja ou descompactado para "Carregar sem compactação". O GitHub apaga artefatos depois de 90 dias,
+por padrão. O botão **Run workflow** só aparece com o arquivo na `main`.
+
+**Configurar a publicação (uma vez só).** O primeiro envio do item precisa ter sido feito pelo painel.
+
+1. No [Google Cloud](https://console.cloud.google.com/), num projeto da empresa, ative a
+   **Chrome Web Store API**, crie uma **conta de serviço** (sem papéis) e gere uma **chave JSON**. Se
+   a organização bloquear a criação de chaves, é preciso uma exceção do administrador.
+2. No painel da loja, em **Conta** (*Account*), adicione o e-mail da conta de serviço. Só cabe uma
+   por publicador.
+3. Anote o **ID do publicador** (no painel, *Publisher → Settings*) e o **ID da extensão** (32
+   caracteres, no fim do link da loja).
+4. No GitHub, em **Settings → Environments**, crie `chrome-web-store` e guarde nele o secret
+   `CWS_SERVICE_ACCOUNT_JSON` (o conteúdo do arquivo da chave). Marque **Required reviewers** para a
+   publicação esperar uma aprovação.
+5. Em **Settings → Secrets and variables → Actions → Variables** (do repositório, não do ambiente),
+   crie `CWS_PUBLISHER_ID` e `CWS_EXTENSION_ID`. Sem a segunda, o job de publicação é pulado.
+6. Apague o arquivo da chave do seu computador. Quem tem a chave publica em nome da empresa.
+
+**Publicar:** com a versão nova já na `main`:
+
+```powershell
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+A tag precisa ser igual à versão do `manifest.json`. O job falha, sem enviar nada, se já houver uma
+versão em revisão. A visibilidade (não listada) continua a do painel.
 
 ## Checklist final
 

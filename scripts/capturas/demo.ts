@@ -6,10 +6,12 @@
  * spike (tests/fixtures/), os estilos do Azure DevOps são aproximados e os dados são fictícios.
  *
  * Parâmetros: ?cena=board|taskboard|card&tema=claro|escuro
+ * Com &filtro=desligado|ligado, mostra o botão "Sem bloqueios" (em 2x); o taskboard ganha mais linhas.
  */
 import { criarRepositorio } from '../../src/content/dados';
 import { montarBloco } from '../../src/dom/bloco';
-import { acharCards, pontoDeInsercao } from '../../src/dom/seletores';
+import { aplicarFiltro, atualizarToggle, montarToggle, posicionarToggle } from '../../src/dom/filtro';
+import { acharCards, acharLinhasRecolhidas, pontoDeInsercao } from '../../src/dom/seletores';
 import { REL_PREDECESSOR } from '../../src/dominio/predecessores';
 
 const BASE = 'https://dev.azure.com/exemplo';
@@ -52,6 +54,7 @@ const ITENS: Item[] = [
   { id: 1211, titulo: 'Endpoint POST /cupons', tipo: 'Task', estado: 'In Progress', responsavel: 'Ana Souza', foto: true, esforco: 4, predecessores: [1213] },
   { id: 1212, titulo: 'Testes de integração dos cupons', tipo: 'Task', estado: 'To Do', responsavel: 'Bruno Lima', esforco: 3, predecessores: [1211, 1210] },
   { id: 1213, titulo: 'Migração da tabela de cupons', tipo: 'Task', estado: 'Done', responsavel: 'Diego Rocha', esforco: 2 },
+  { id: 1214, titulo: 'Campo de cupom na tela de pagamento', tipo: 'Task', estado: 'To Do', esforco: 5 },
 ];
 const SEM_ACESSO = new Set([1250]);
 
@@ -210,6 +213,33 @@ function cenaCard(): string {
   return `<div class="sozinho">${htmlDoCard(1202, 'boards-card')}</div>`;
 }
 
+/** Taskboard das capturas do filtro: linha livre, linha de pai bloqueado e duas recolhidas. */
+function cenaTaskboardDoFiltro(): string {
+  const cards = (ids: number[]) => `<td>${ids.map((id) => htmlDoCard(id, 'taskboard-card')).join('')}</td>`;
+  const pai = (id: number) => `<td class="taskboard-parent-cell">${htmlDoCard(id, 'taskboard-card')}</td>`;
+  const recolhida = (id: number) =>
+    `<tr><td class="taskboard-collapsed-row" colspan="4" data-row="${id}">▸&nbsp; <span class="nativo-id">${id}</span> ${esc(porId.get(id)!.titulo)}</td></tr>`;
+  return `
+<header class="topo"><span class="topo-titulo">Sprint 7</span><span class="topo-aba ativa">Taskboard</span><span class="topo-aba">Backlog</span><span class="topo-aba">Capacity</span></header>
+<table class="bolt-table taskboard">
+  <thead><tr><th>Backlog item</th><th>To Do</th><th>In Progress</th><th>Done</th></tr></thead>
+  <tbody>
+    <tr>${pai(1186)}${cards([1210, 1212])}${cards([1211])}${cards([1213])}</tr>
+    <tr>${pai(1202)}${cards([1214])}${cards([])}${cards([])}</tr>
+    ${recolhida(1185)}
+    ${recolhida(1188)}
+  </tbody>
+</table>`;
+}
+
+/** Barra de ícones no canto do topo, onde a extensão põe o botão. */
+function barraDeIcones(): HTMLElement {
+  const barra = document.createElement('div');
+  barra.className = 'sprints-tabbar-header-commandbar bolt-header-commandbar-button-group topo-icones';
+  barra.innerHTML = ['⚙', '⋮'].map((i) => `<span class="topo-icone">${i}</span>`).join('');
+  return barra;
+}
+
 // --- Montagem com o código real da extensão ----------------------------------
 
 async function montar(): Promise<void> {
@@ -218,21 +248,32 @@ async function montar(): Promise<void> {
   document.documentElement.dataset.tema = parametros.get('tema') === 'escuro' ? 'escuro' : 'claro';
   document.body.classList.add(`cena-${cena}`);
 
+  const filtro = parametros.get('filtro');
+  const taskboard = filtro ? cenaTaskboardDoFiltro : cenaTaskboard;
   const raiz = document.getElementById('raiz')!;
-  raiz.innerHTML = cena === 'taskboard' ? cenaTaskboard() : cena === 'card' ? cenaCard() : cenaBoard();
+  raiz.innerHTML = cena === 'taskboard' ? taskboard() : cena === 'card' ? cenaCard() : cenaBoard();
 
   const tipo = cena === 'taskboard' ? 'taskboard' : 'board';
   const cards = acharCards(document, tipo);
+  const recolhidas = acharLinhasRecolhidas(document);
   const repo = criarRepositorio(buscar);
   await repo.carregar(
     BASE,
-    cards.map((c) => c.id),
+    [...cards, ...recolhidas].map((c) => c.id),
     60_000,
   );
   for (const card of cards) {
     const corte = repo.linhasDoCard(card.id, BASE, PROJETO, { maxLinhas: 3, esconderEmCardConcluido: true });
     if (!corte || (corte.visiveis.length === 0 && corte.restantes.length === 0)) continue;
     pontoDeInsercao(card.el).appendChild(montarBloco(document, corte.visiveis, corte.restantes, { abrirEmNovaAba: true }));
+  }
+  if (filtro) {
+    raiz.style.zoom = '2'; // alta resolução (veja o comentário sobre zoom em capturas.mjs)
+    document.querySelector('.topo')!.appendChild(barraDeIcones());
+    const botao = montarToggle(document, () => {});
+    posicionarToggle(document, botao, true);
+    const ligado = filtro === 'ligado';
+    atualizarToggle(botao, ligado, ligado ? aplicarFiltro(document, cards, recolhidas, repo.estaBloqueado) : 0);
   }
   document.body.dataset.pronto = 'sim';
 }
