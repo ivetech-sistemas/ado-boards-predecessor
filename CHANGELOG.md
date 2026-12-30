@@ -3,7 +3,7 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão segue o
 `version` do `manifest.json`.
 
-## [Não lançado]
+## [0.2.0] - 2026-12-30
 
 ### Adicionado
 
