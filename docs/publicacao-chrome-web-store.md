@@ -183,7 +183,7 @@ O workflow [`extensao.yml`](../.github/workflows/extensao.yml) faz duas coisas:
 
 | Quando | O que acontece |
 | --- | --- |
-| Push na `main`, pull request ou **Run workflow** | Testa, empacota e guarda o artefato `predecessores-v{versão}` |
+| Push na `main` (inclui o merge de um PR) ou **Run workflow** | Testa, empacota e guarda o artefato `predecessores-v{versão}` |
 | Tag `v{versão}` | O mesmo e, se configurado, envia à loja e submete para revisão |
 
 **Baixar o pacote:** aba **Actions** → a execução → **Artifacts**. O zip baixado já pode ser enviado à
