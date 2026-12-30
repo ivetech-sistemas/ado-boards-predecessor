@@ -485,8 +485,8 @@ Passo a passo em [docs/publicacao-chrome-web-store.md](docs/publicacao-chrome-we
 resumo: aumente a versão no `manifest.json` e no `package.json`, atualize o `CHANGELOG.md`, rode
 `npm test` e `npm run zip` e envie o zip no painel da Chrome Web Store.
 
-O [GitHub Actions](.github/workflows/extensao.yml) gera o pacote a cada push na `main` e pull request
-e, numa tag `v{versão}`, publica na loja (depois de
+O [GitHub Actions](.github/workflows/extensao.yml) gera o pacote a cada push na `main` e, numa tag
+`v{versão}`, publica na loja (depois de
 [configurado](docs/publicacao-chrome-web-store.md#11-publicar-pelo-github-actions)).
 
 ## Contribuindo
