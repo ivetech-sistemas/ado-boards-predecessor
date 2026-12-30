@@ -5,13 +5,16 @@
 import { colecaoDaUrl, tipoDePagina, type TipoDePagina } from '../api/base';
 import { buscarJson } from '../api/http';
 import { montarBloco } from '../dom/bloco';
+import { aplicarFiltro, atualizarToggle, limparFiltro, montarToggle, posicionarToggle } from '../dom/filtro';
 import {
   acharCards,
+  acharLinhasRecolhidas,
   ATRIBUTO_MARCA,
   blocoDoCard,
   cardDoElemento,
   CLASSE_DO_BLOCO,
   colunaDoCard,
+  ehNosso,
   idDoCard,
   pontoDeInsercao,
   type CardNaTela,
@@ -19,6 +22,7 @@ import {
 import { marcaDoCard } from '../dominio/predecessores';
 import { carregarOpcoes, observarOpcoes, OPCOES_PADRAO, type Opcoes } from '../opcoes/opcoes';
 import { criarRepositorio } from './dados';
+import { carregarFiltro, salvarFiltro } from './estado-do-filtro';
 
 const PREFIXO = '[predecessores]';
 const DEBOUNCE_MS = 300;
@@ -41,6 +45,15 @@ function iniciar(): void {
   let avisouSemCards = false;
   /** Última coluna vista de cada card (board). Mudou de coluna -> relê o estado do card. */
   const colunas = new Map<number, string>();
+  /** Filtro "Sem bloqueios". */
+  let filtrando = false;
+  const botaoDoFiltro = montarToggle(document, () => {
+    filtrando = !filtrando;
+    void salvarFiltro(filtrando);
+    if (!filtrando) limparFiltro(document);
+    atualizarToggle(botaoDoFiltro, filtrando, 0);
+    agendar(0);
+  });
 
   const paginaAtual = (): TipoDePagina | null => tipoDePagina(location.pathname);
 
@@ -59,9 +72,16 @@ function iniciar(): void {
     }, ESPERA_APOS_ARRASTAR_MS);
   }
 
-  function removerTudo(): void {
+  /** Tira dos cards tudo o que a extensão pôs. */
+  function limparCards(): void {
+    limparFiltro(document);
     document.querySelectorAll(`.${CLASSE_DO_BLOCO}`).forEach((el) => el.remove());
     document.querySelectorAll(`[${ATRIBUTO_MARCA}]`).forEach((el) => el.removeAttribute(ATRIBUTO_MARCA));
+  }
+
+  function removerTudo(): void {
+    limparCards();
+    botaoDoFiltro.remove();
   }
 
   function verificarUrl(): void {
@@ -126,9 +146,17 @@ function iniciar(): void {
     }
 
     const cards = acharCards(document, tipo);
-    vigiarSeletores(tipo, cards.length);
-    const visiveis = cards.filter((c) => estaVisivel(c.el));
-    if (visiveis.length === 0) return;
+    const recolhidas = tipo === 'taskboard' ? acharLinhasRecolhidas(document) : [];
+    vigiarSeletores(tipo, cards.length + recolhidas.length);
+    posicionarToggle(document, botaoDoFiltro, cards.length > 0);
+    // Com o filtro ligado, busca todos: o card escondido não conta como visível na tela.
+    const visiveis = filtrando ? cards : cards.filter((c) => estaVisivel(c.el));
+    const paisRecolhidos = filtrando ? recolhidas.map((l) => l.id) : [];
+    if (visiveis.length === 0 && paisRecolhidos.length === 0) {
+      limparFiltro(document);
+      atualizarToggle(botaoDoFiltro, filtrando, 0);
+      return;
+    }
 
     // Card que mudou de coluna (arrastar, teclado ou outra pessoa): o estado mudou.
     for (const c of visiveis) {
@@ -141,7 +169,7 @@ function iniciar(): void {
 
     await repo.carregar(
       colecao.base,
-      visiveis.map((c) => c.id),
+      [...visiveis.map((c) => c.id), ...paisRecolhidos],
       opcoes.validadeDoCacheSeg * 1000,
     );
 
@@ -154,6 +182,15 @@ function iniciar(): void {
         avisar('erro ao desenhar o card', card.id, e);
       }
     }
+
+    // Lê de novo: o botão pode ter mudado e os cards, sido recriados durante a busca.
+    let ocultos = 0;
+    if (filtrando) {
+      const linhas = tipo === 'taskboard' ? acharLinhasRecolhidas(document) : [];
+      ocultos = aplicarFiltro(document, acharCards(document, tipo), linhas, repo.estaBloqueado);
+    }
+    else limparFiltro(document);
+    atualizarToggle(botaoDoFiltro, filtrando, ocultos);
   }
 
   async function executar(): Promise<void> {
@@ -167,7 +204,7 @@ function iniciar(): void {
     } catch (e) {
       if ((e as Error)?.name === 'SessaoVencida') {
         // Sessão vencida: não mostra nada até o usuário entrar de novo.
-        removerTudo();
+        limparCards();
         repo.limpar();
       } else {
         avisar(e);
@@ -183,9 +220,8 @@ function iniciar(): void {
 
   // --- Observar a tela -------------------------------------------------------
 
-  /** Ignora as mutações causadas pelo próprio bloco, para não entrar em laço. */
-  const ehDoBloco = (n: Node) =>
-    n instanceof Element && (n.classList.contains(CLASSE_DO_BLOCO) || !!n.closest(`.${CLASSE_DO_BLOCO}`));
+  /** Ignora as mutações causadas pelo próprio bloco e pelo botão, para não entrar em laço. */
+  const ehDoBloco = (n: Node) => n instanceof Element && ehNosso(n);
 
   const observador = new MutationObserver((mutacoes) => {
     verificarUrl();
@@ -248,8 +284,10 @@ function iniciar(): void {
     opcoes = novas;
     agendar(0);
   });
-  void carregarOpcoes().then((carregadas) => {
+  void Promise.all([carregarOpcoes(), carregarFiltro()]).then(([carregadas, filtro]) => {
     opcoes = carregadas;
+    filtrando = filtro;
+    atualizarToggle(botaoDoFiltro, filtrando, 0);
     agendar(0);
   });
 }

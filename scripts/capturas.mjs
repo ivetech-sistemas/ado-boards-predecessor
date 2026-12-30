@@ -86,6 +86,14 @@ const CENAS = [
   { arquivo: 'board-claro.png', url: demo('cena=board&tema=claro'), largura: 1280, altura: 560 },
   { arquivo: 'board-escuro.png', url: demo('cena=board&tema=escuro'), largura: 1280, altura: 560 },
   { arquivo: 'taskboard-claro.png', url: demo('cena=taskboard&tema=claro'), largura: 1280, altura: 460 },
+  ...['board', 'taskboard'].flatMap((cena) =>
+    ['desligado', 'ligado'].map((filtro) => ({
+      arquivo: `filtro-${cena}-${filtro}.png`,
+      url: demo(`cena=${cena}&tema=escuro&filtro=${filtro}`),
+      largura: 2560,
+      altura: cena === 'board' ? 1120 : filtro === 'ligado' ? 800 : 1800,
+    })),
+  ),
   { arquivo: 'card-detalhe.png', url: demo('cena=card&tema=claro'), largura: 720, altura: 520 },
   { arquivo: 'card-detalhe-escuro.png', url: demo('cena=card&tema=escuro'), largura: 720, altura: 520 },
   { arquivo: 'opcoes-claro.png', url: opcoes, largura: 520, altura: 470, extras: [CLARO] },

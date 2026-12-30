@@ -3,6 +3,15 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão segue o
 `version` do `manifest.json`.
 
+## [Não lançado]
+
+### Adicionado
+
+- Filtro "Sem bloqueios" na barra de ícones do board e do taskboard: esconde os cards não concluídos
+  com predecessor em aberto e mostra quantos ficaram ocultos. No taskboard, pai bloqueado esconde a
+  linha inteira, aberta ou recolhida.
+- GitHub Actions: gera o pacote como artefato e, numa tag `v{versão}`, publica na Chrome Web Store.
+
 ## [0.1.0] - não publicada
 
 ### Adicionado

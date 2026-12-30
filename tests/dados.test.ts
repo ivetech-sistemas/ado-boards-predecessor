@@ -204,3 +204,25 @@ describe('repositório', () => {
     await expect(repo.carregar(BASE, [1], 60_000)).rejects.toThrow('rede');
   });
 });
+
+describe('bloqueio (filtro)', () => {
+  const itens: ItemFalso[] = [
+    { id: 1, estado: 'New', predecessores: [10] },
+    { id: 2, estado: 'New', predecessores: [11] },
+    { id: 3, estado: 'New', predecessores: [99] },
+    { id: 4, estado: 'Done', predecessores: [10] },
+    { id: 5, estado: 'New' },
+    { id: 10, estado: 'In Progress' },
+    { id: 11, estado: 'Done' },
+  ];
+
+  it('bloqueado só com predecessor em aberto; card concluído não conta', async () => {
+    const repo = criarRepositorio(apiFalsa(itens, [99]));
+    await repo.carregar(BASE, [1, 2, 3, 4, 5], 60_000);
+    expect([1, 2, 3, 4, 5].map((id) => repo.estaBloqueado(id))).toEqual([true, false, true, false, false]);
+  });
+
+  it('sem dados do card, não decide', () => {
+    expect(criarRepositorio(apiFalsa(itens)).estaBloqueado(1)).toBeNull();
+  });
+});

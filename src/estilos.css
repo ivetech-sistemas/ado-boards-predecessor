@@ -118,3 +118,89 @@ a.ivt-pred-linha:focus-visible {
   font-weight: 600;
   cursor: help;
 }
+
+/* Filtro "Sem bloqueios". */
+[data-ivt-pred-oculto] {
+  display: none !important;
+}
+
+.ivt-pred-filtro {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-primary-color, rgba(0, 0, 0, 0.9));
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ivt-pred-filtro:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+
+.ivt-pred-filtro:focus-visible {
+  outline: 1px solid var(--focus-border-color, currentColor);
+  outline-offset: -1px;
+}
+
+.ivt-pred-filtro-trilho {
+  position: relative;
+  box-sizing: border-box;
+  width: 28px;
+  height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+}
+
+.ivt-pred-filtro-trilho::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  transition: transform 0.15s;
+}
+
+.ivt-pred-filtro[aria-checked='true'] .ivt-pred-filtro-trilho {
+  border-color: var(--communication-background, #0078d4);
+  background: var(--communication-background, #0078d4);
+}
+
+.ivt-pred-filtro[aria-checked='true'] .ivt-pred-filtro-trilho::after {
+  background: #fff;
+  transform: translateX(14px);
+}
+
+.ivt-pred-filtro-contagem:empty {
+  display: none;
+}
+
+.ivt-pred-filtro-contagem {
+  color: var(--text-secondary-color, rgba(0, 0, 0, 0.55));
+  font-size: 12px;
+}
+
+/* Reserva: barra de ícones não encontrada. */
+.ivt-pred-filtro-flutuante {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  background: var(--callout-background-color, var(--background-color, #fff));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.ivt-pred-filtro-flutuante:hover {
+  background: var(--callout-background-color, var(--background-color, #fff));
+}

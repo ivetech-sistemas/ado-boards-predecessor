@@ -102,6 +102,25 @@ export function criarRepositorio(buscar: Buscador, agora: () => number = Date.no
     return cortarLinhas(linhas, opcoes.maxLinhas);
   }
 
+  /**
+   * Bloqueado = card não concluído com pelo menos um predecessor em aberto.
+   * O predecessor sem permissão de leitura conta como aberto, porque aparece no card.
+   * Não depende das opções de exibição. `null` quando faltam dados.
+   */
+  function estaBloqueado(idDoCard: number): boolean | null {
+    const card = cards.get(idDoCard)?.valor;
+    if (!card) return null;
+    if (estaConcluido(card.estado, estados.obter(card.projeto, card.tipo))) return false;
+
+    let faltaDado = false;
+    for (const id of card.predecessores) {
+      const p = predecessores.get(id)?.valor;
+      if (!p) faltaDado = true;
+      else if (!p.acessivel || !estaConcluido(p.estado, estados.obter(p.projeto, p.tipo))) return true;
+    }
+    return faltaDado ? null : false;
+  }
+
   /** Esquece o card (ex.: acabou de ser arrastado para outra coluna). */
   function invalidarCard(id: number): void {
     cards.delete(id);
@@ -113,7 +132,7 @@ export function criarRepositorio(buscar: Buscador, agora: () => number = Date.no
     predecessores.clear();
   }
 
-  return { carregar, linhasDoCard, invalidarCard, limpar };
+  return { carregar, linhasDoCard, estaBloqueado, invalidarCard, limpar };
 }
 
 export type Repositorio = ReturnType<typeof criarRepositorio>;

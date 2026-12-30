@@ -1,0 +1,78 @@
+name: Extensão
+
+# Todo push na main, pull request ou execução manual gera o pacote como artefato.
+# Uma tag vX.Y.Z também envia o pacote à Chrome Web Store (veja docs/publicacao-chrome-web-store.md).
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pacote:
+    name: Testar e empacotar
+    runs-on: ubuntu-latest
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run zip
+
+      - id: versao
+        run: echo "versao=$(node -p "require('./dist/manifest.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Conferir se a tag é a versão do manifest
+        if: github.ref_type == 'tag'
+        env:
+          VERSAO: ${{ steps.versao.outputs.versao }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "v$VERSAO" ]; then
+            echo "::error::A tag $GITHUB_REF_NAME não bate com a versão $VERSAO do manifest.json."
+            exit 1
+          fi
+
+      # O download é um zip com o manifest.json na raiz: serve para a loja e, descompactado,
+      # para "Carregar sem compactação".
+      - uses: actions/upload-artifact@v7
+        with:
+          name: predecessores-v${{ steps.versao.outputs.versao }}
+          path: dist/
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar na Chrome Web Store
+    needs: pacote
+    # Sem a variável CWS_EXTENSION_ID, a publicação não está configurada e o job é pulado.
+    if: github.ref_type == 'tag' && vars.CWS_EXTENSION_ID != ''
+    runs-on: ubuntu-latest
+    environment: chrome-web-store
+    concurrency: chrome-web-store
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Publica exatamente o build que passou nos testes.
+      - uses: actions/download-artifact@v8
+        with:
+          name: predecessores-v${{ needs.pacote.outputs.versao }}
+          path: dist
+      - run: node scripts/empacotar.mjs
+      - name: Enviar e submeter para revisão
+        env:
+          VERSAO: ${{ needs.pacote.outputs.versao }}
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: node scripts/publicar.mjs "predecessores-v$VERSAO.zip"

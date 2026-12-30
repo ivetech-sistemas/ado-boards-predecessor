@@ -12,6 +12,8 @@ import type { TipoDePagina } from '../api/base';
 
 /** Classe do bloco que a extensão acrescenta (tudo dentro dele é nosso). */
 export const CLASSE_DO_BLOCO = 'ivt-pred-bloco';
+/** Botão do filtro "Sem bloqueios" (também é nosso). */
+export const CLASSE_DO_FILTRO = 'ivt-pred-filtro';
 /** Marca do card decorado: data-ivt-pred="<id>:<hash>". */
 export const ATRIBUTO_MARCA = 'data-ivt-pred';
 
@@ -75,6 +77,25 @@ export const SELETORES = {
   atributoColuna: 'data-column',
 
   insercao: [':scope > .card-content', '.card-content', '.wit-card-content', '.tbTileContent', '.board-tile-content'],
+
+  /**
+   * Taskboard: cada linha é um `tr` da bolt-table, e o card do pai (PBI/Bug) fica na célula
+   * `.taskboard-parent-cell`. O filtro usa isso para esconder a linha inteira.
+   */
+  linhaDoTaskboard: 'tr',
+  celulaDoPai: '.taskboard-parent-cell',
+
+  /** Linha recolhida do taskboard: não tem card, e o `data-row` é o ID do pai. */
+  linhaRecolhida: 'td.taskboard-collapsed-row[data-row]',
+
+  /**
+   * Barra de ícones (opções de exibição, filtro, configurações), no canto superior direito:
+   * o botão "Sem bloqueios" entra no começo dela. Sem match, ele flutua no canto inferior.
+   */
+  barraDeIcones: [
+    '.sprints-tabbar-header-commandbar.bolt-header-commandbar-button-group', // taskboard
+    '.boards-tabs-header .bolt-header-commandbar-button-group', // board
+  ],
 } as const;
 
 export interface CardNaTela {
@@ -82,8 +103,33 @@ export interface CardNaTela {
   id: number;
 }
 
-function ehNosso(el: Element): boolean {
-  return !!el.closest(`.${CLASSE_DO_BLOCO}`);
+export function ehNosso(el: Element): boolean {
+  return !!el.closest(`.${CLASSE_DO_BLOCO}, .${CLASSE_DO_FILTRO}`);
+}
+
+export function acharBarraDeIcones(raiz: ParentNode): HTMLElement | null {
+  return primeiroQueCasa(raiz, SELETORES.barraDeIcones)[0] ?? null;
+}
+
+/** Linhas recolhidas do taskboard, com o ID do pai. */
+export function acharLinhasRecolhidas(raiz: ParentNode): CardNaTela[] {
+  const linhas: CardNaTela[] = [];
+  for (const celula of raiz.querySelectorAll<HTMLElement>(SELETORES.linhaRecolhida)) {
+    const id = numero(celula.dataset.row);
+    const el = celula.closest<HTMLElement>(SELETORES.linhaDoTaskboard);
+    if (id !== null && el) linhas.push({ el, id });
+  }
+  return linhas;
+}
+
+/** Linha do taskboard que contém o card. No board (Kanban) não há linhas: `null`. */
+export function linhaDoTaskboard(card: HTMLElement): HTMLElement | null {
+  return card.closest<HTMLElement>(SELETORES.linhaDoTaskboard);
+}
+
+/** Card do pai de uma linha do taskboard. */
+export function ehCardPai(card: HTMLElement): boolean {
+  return !!card.closest(SELETORES.celulaDoPai);
 }
 
 function primeiroQueCasa(raiz: ParentNode, seletores: readonly string[]): HTMLElement[] {
