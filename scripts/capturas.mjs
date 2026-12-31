@@ -91,7 +91,7 @@ const CENAS = [
       arquivo: `filtro-${cena}-${filtro}.png`,
       url: demo(`cena=${cena}&tema=escuro&filtro=${filtro}`),
       largura: 2560,
-      altura: cena === 'board' ? 1120 : filtro === 'ligado' ? 800 : 1800,
+      altura: cena === 'board' ? 1120 : filtro === 'ligado' ? 1080 : 1800,
     })),
   ),
   { arquivo: 'card-detalhe.png', url: demo('cena=card&tema=claro'), largura: 720, altura: 520 },

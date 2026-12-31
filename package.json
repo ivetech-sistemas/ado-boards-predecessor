@@ -1,6 +1,6 @@
 {
   "name": "ado-boards-predecessor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Extensão de navegador que mostra nos cards do Azure Boards os predecessores ainda não concluídos.",
   "author": "Ivetech Sistemas",

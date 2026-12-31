@@ -3,6 +3,14 @@
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). A versão segue o
 `version` do `manifest.json`.
 
+## [0.2.1] - 2026-12-31
+
+### Alterado
+
+- No taskboard, o filtro "Sem bloqueios" vale só para o item de backlog (PBI, Bug). Task com
+  predecessor em aberto não é mais escondida. O contador passa a contar os itens de backlog ocultos.
+  O board não mudou.
+
 ## [0.2.0] - 2026-12-30
 
 ### Adicionado

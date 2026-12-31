@@ -89,8 +89,9 @@ ficaram ocultos.
 
 - **Bloqueado** é o card não concluído com pelo menos um predecessor em aberto. O predecessor que
   você não tem permissão para ler conta como aberto.
-- No **taskboard**, um PBI ou Bug bloqueado esconde a **linha inteira**, com as tasks, esteja ela
-  aberta ou recolhida. Uma task bloqueada some sozinha.
+- No **taskboard**, o filtro vale só para o backlog: um PBI ou Bug bloqueado esconde a **linha
+  inteira**, com as tasks, esteja ela aberta ou recolhida. Task não é filtrada pelos predecessores
+  dela e continua mostrando as linhas de predecessor.
 - O botão fica ligado ou desligado neste computador até você mudar.
 - O filtro vale junto com os filtros do próprio Azure DevOps. As contagens das colunas continuam
   sendo as do Azure DevOps e incluem os cards ocultos.
@@ -99,7 +100,7 @@ ficaram ocultos.
 | | Desligado | Ligado |
 | --- | --- | --- |
 | **Board** | <img src="docs/imagens/filtro-board-desligado.png" alt="Board com o filtro desligado" width="420"> | <img src="docs/imagens/filtro-board-ligado.png" alt="Board com o filtro ligado, 4 cards ocultos" width="420"> |
-| **Taskboard** | <img src="docs/imagens/filtro-taskboard-desligado.png" alt="Taskboard com o filtro desligado" width="420"> | <img src="docs/imagens/filtro-taskboard-ligado.png" alt="Taskboard com o filtro ligado, 5 itens ocultos" width="420"> |
+| **Taskboard** | <img src="docs/imagens/filtro-taskboard-desligado.png" alt="Taskboard com o filtro desligado" width="420"> | <img src="docs/imagens/filtro-taskboard-ligado.png" alt="Taskboard com o filtro ligado, 2 itens ocultos" width="420"> |
 
 ## Exemplos
 
