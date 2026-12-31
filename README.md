@@ -15,6 +15,7 @@
   <img src="https://img.shields.io/badge/Edge%20%7C%20Chrome-suportado-success.svg" alt="Edge e Chrome">
   <img src="https://img.shields.io/badge/telemetria-nenhuma-success.svg" alt="Sem telemetria">
   <img src="https://img.shields.io/badge/TypeScript-strict-3178c6.svg" alt="TypeScript strict">
+  [![Extensão](https://github.com/ivetech-sistemas/ado-boards-predecessor/actions/workflows/extensao.yml/badge.svg)](https://github.com/ivetech-sistemas/ado-boards-predecessor/actions/workflows/extensao.yml)
 </p>
 
 <p align="center">
