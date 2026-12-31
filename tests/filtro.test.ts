@@ -34,15 +34,15 @@ describe('filtro no taskboard (fixture do spike: PBI 7886 e task 7957 na mesma l
   const linhas = () => [...document.querySelectorAll('tr')].map(oculto);
   const filtrar = (...ids: number[]) => aplicarFiltro(document, cards(), recolhidas(), bloqueados(...ids));
 
-  it('task bloqueada some; o pai livre e a linha ficam', () => {
+  it('task bloqueada continua na tela: o filtro vale só para o backlog', () => {
     const [pai, task] = cards();
-    expect(filtrar(7957)).toBe(1);
-    expect([oculto(pai!.el), oculto(task!.el)]).toEqual([false, true]);
+    expect(filtrar(7957)).toBe(0);
+    expect([oculto(pai!.el), oculto(task!.el)]).toEqual([false, false]);
     expect(linhas()).toEqual([false, false]);
   });
 
   it('pai bloqueado esconde a linha inteira, com as tasks', () => {
-    expect(filtrar(7886)).toBe(2);
+    expect(filtrar(7886)).toBe(1);
     expect(linhas()).toEqual([true, false]);
   });
 

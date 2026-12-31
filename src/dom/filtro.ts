@@ -18,9 +18,9 @@ function sincronizar(raiz: ParentNode, alvos: ReadonlySet<Element>): void {
 }
 
 /**
- * Esconde os cards bloqueados. No taskboard, pai (PBI, Bug) bloqueado esconde a linha inteira,
- * com as tasks, esteja ela aberta ou recolhida: assim "recolher" não muda o que o filtro mostra.
- * Sem dados (`null`), fica visível. Devolve quantos cards e linhas recolhidas sumiram.
+ * Esconde o que está bloqueado. No board, cada card bloqueado some. No taskboard, o filtro vale só
+ * para o item de backlog (PBI, Bug): o pai bloqueado esconde a linha inteira, aberta ou recolhida,
+ * e task não é avaliada. Sem dados (`null`), fica visível. Devolve quantos itens sumiram.
  */
 export function aplicarFiltro(
   raiz: ParentNode,
@@ -28,31 +28,18 @@ export function aplicarFiltro(
   recolhidas: readonly CardNaTela[],
   bloqueado: (id: number) => boolean | null,
 ): number {
-  const linhas = new Set<Element>();
+  const alvos = new Set<Element>();
   for (const card of cards) {
     const linha = linhaDoTaskboard(card.el);
-    if (linha && ehCardPai(card.el) && bloqueado(card.id) === true) linhas.add(linha);
-  }
-
-  const alvos = new Set<Element>(linhas);
-  let ocultos = 0;
-  for (const card of cards) {
-    const linha = linhaDoTaskboard(card.el);
-    if (linha && linhas.has(linha)) ocultos++;
-    else if (bloqueado(card.id) === true) {
-      alvos.add(card.el);
-      ocultos++;
-    }
+    if (linha && !ehCardPai(card.el)) continue; // task do taskboard
+    if (bloqueado(card.id) === true) alvos.add(linha ?? card.el);
   }
   for (const { el, id } of recolhidas) {
-    if (bloqueado(id) === true) {
-      alvos.add(el);
-      ocultos++;
-    }
+    if (bloqueado(id) === true) alvos.add(el);
   }
 
   sincronizar(raiz, alvos);
-  return ocultos;
+  return alvos.size;
 }
 
 /** Volta o board ao normal. */
@@ -113,7 +100,7 @@ export function atualizarToggle(botao: HTMLElement, ligado: boolean, ocultos: nu
   if (elemento && elemento.textContent !== contagem) elemento.textContent = contagem;
 
   const dica = ligado
-    ? 'Mostrando só os cards sem predecessor em aberto. Clique para ver todos.'
-    : 'Mostrar só os cards sem predecessor em aberto';
+    ? 'Ocultando os itens com predecessor em aberto (no taskboard, só PBIs e Bugs). Clique para ver todos.'
+    : 'Ocultar os itens com predecessor em aberto (no taskboard, só PBIs e Bugs)';
   if (botao.title !== dica) botao.title = dica;
 }
