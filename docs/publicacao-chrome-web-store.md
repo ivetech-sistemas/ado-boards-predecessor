@@ -183,12 +183,12 @@ O workflow [`extensao.yml`](../.github/workflows/extensao.yml) faz duas coisas:
 
 | Quando | O que acontece |
 | --- | --- |
-| Push na `main` (inclui o merge de um PR) ou **Run workflow** | Testa, empacota e guarda o artefato `predecessores-v{versão}` |
+| **Run workflow** (manual) | Testa, empacota e guarda o artefato `predecessores-v{versão}` |
 | Tag `v{versão}` | O mesmo e, se configurado, envia à loja e submete para revisão |
 
 **Baixar o pacote:** aba **Actions** → a execução → **Artifacts**. O zip baixado já pode ser enviado à
 loja ou descompactado para "Carregar sem compactação". O GitHub apaga artefatos depois de 90 dias,
-por padrão. O botão **Run workflow** só aparece com o arquivo na `main`.
+por padrão. Nada roda em push ou merge na `main`.
 
 **Configurar a publicação (uma vez só).** O primeiro envio do item precisa ter sido feito pelo painel.
 

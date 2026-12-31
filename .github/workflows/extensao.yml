@@ -1,10 +1,9 @@
 name: Extensão
 
-# Todo push na main (inclui o merge de um PR) ou execução manual gera o pacote como artefato.
-# Uma tag vX.Y.Z também envia o pacote à Chrome Web Store (veja docs/publicacao-chrome-web-store.md).
+# Uma tag vX.Y.Z testa, gera o pacote como artefato e o envia à Chrome Web Store
+# (veja docs/publicacao-chrome-web-store.md). A execução manual só testa e gera o pacote.
 on:
   push:
-    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
