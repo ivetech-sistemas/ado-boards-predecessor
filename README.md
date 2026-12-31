@@ -156,7 +156,7 @@ que já está Done, por isso não mostra nada.
 
 ### Pela loja (recomendado)
 
-> O link da Chrome Web Store entra aqui assim que a extensão for publicada.
+**[Predecessores no card na Chrome Web Store](https://chromewebstore.google.com/detail/predecessores-no-card-azu/oobpihinkempecakfakknjakgfpeppkp)**
 
 - **Chrome:** abra o link da loja e clique em **Usar no Chrome**.
 - **Edge:** abra o mesmo link. Na primeira vez, o Edge mostra a faixa **"Permitir extensões de
@@ -184,14 +184,14 @@ Para atualizar: `git pull`, `npm run build`, **Recarregar** na extensão e recar
 
 ### Para a empresa toda (TI)
 
-Depois de publicada, a extensão pode ser instalada à força pela política `ExtensionInstallForcelist`
+A extensão pode ser instalada à força pela política `ExtensionInstallForcelist`
 do Edge ou do Chrome:
 
 ```
-<id-da-extensão>;https://clients2.google.com/service/update2/crx
+oobpihinkempecakfakknjakgfpeppkp;https://clients2.google.com/service/update2/crx
 ```
 
-O ID são os 32 caracteres no fim do link da loja.
+O ID da extensão são os 32 caracteres no fim do link da loja.
 
 ## Como usar
 
@@ -485,8 +485,8 @@ Passo a passo em [docs/publicacao-chrome-web-store.md](docs/publicacao-chrome-we
 resumo: aumente a versão no `manifest.json` e no `package.json`, atualize o `CHANGELOG.md`, rode
 `npm test` e `npm run zip` e envie o zip no painel da Chrome Web Store.
 
-O [GitHub Actions](.github/workflows/extensao.yml) gera o pacote a cada push na `main` e, numa tag
-`v{versão}`, publica na loja (depois de
+O [GitHub Actions](.github/workflows/extensao.yml) roda numa tag `v{versão}`: testa, gera o pacote e
+publica na loja (depois de
 [configurado](docs/publicacao-chrome-web-store.md#11-publicar-pelo-github-actions)).
 
 ## Contribuindo
